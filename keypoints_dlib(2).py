@@ -9,6 +9,23 @@ cascadePath = "haarcascade_frontalface_default.xml"
 faceCascade = cv2.CascadeClassifier(cascadePath)
 
 def get_face(img):
+    """Detects a face in an image and returns the cropped face region.
+
+    Uses a Haar cascade to detect the primary face in the image, crops it,
+    and returns the cropped image along with the bounding box coordinates.
+
+    Parameters
+    ----------
+    img : numpy.ndarray
+        The input image.
+
+    Returns
+    -------
+    tuple
+        A tuple containing:
+        - face (numpy.ndarray): The cropped face image.
+        - faces[0] (tuple): The bounding box of the detected face (x, y, w, h).
+    """
     faces = faceCascade.detectMultiScale(img, scaleFactor=1.1, minNeighbors=5, minSize=(50, 50))
 
     face_x, face_y, face_w, face_h = faces[0]

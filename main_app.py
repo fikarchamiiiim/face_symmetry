@@ -15,7 +15,23 @@ import cv2
 import ui.main_ui as ui
 
 class MainApp(QtWidgets.QMainWindow, ui.Ui_MainWindow):
+    """Main application window for the face analysis program.
+
+    This class sets up the user interface, initializes camera streams,
+    and connects UI element signals (e.g., button clicks) to their
+    corresponding slots (methods).
+    """
     def __init__(self, parent=None):
+        """Initializes the main application window.
+
+        Sets up the UI, starts the camera streams for front and side views,
+        and connects the button signals to the appropriate methods.
+
+        Parameters
+        ----------
+        parent : QWidget, optional
+            The parent widget of this window, by default None.
+        """
         super(MainApp, self).__init__(parent)
         self.setupUi(self)
         # self.cam_front.setCamera("rtsp://192.168.1.103:8554/live")
@@ -48,13 +64,38 @@ class MainApp(QtWidgets.QMainWindow, ui.Ui_MainWindow):
         self.show()
     
     def set_stream_cam_front(self, image):
+        """Sets the pixmap for the front camera label.
+
+        This method is a slot for the `changePixmap` signal from the
+        front camera's `CameraStream` thread.
+
+        Parameters
+        ----------
+        image : QImage
+            The image to be displayed in the front camera label.
+        """
         self.lbl_cam_front.setPixmap(QPixmap.fromImage(image))
 
     def set_stream_cam_side(self, image):
+        """Sets the pixmap for the side camera label.
+
+        This method is a slot for the `changePixmap` signal from the
+        side camera's `CameraStream` thread.
+
+        Parameters
+        ----------
+        image : QImage
+            The image to be displayed in the side camera label.
+        """
         self.lbl_cam_side.setPixmap(QPixmap.fromImage(image))
 
     # Capture Front
     def capture_front(self):
+        """Captures an image from the front camera stream.
+
+        This method is connected to the 'Front Face' button. It triggers
+        the capture, then starts a new thread to display the captured image.
+        """
         self.cam_front.capture()
         self.sc_front = CameraCapture(self)
         self.sc_front.set_image("temp_images\capture_cam_front.png")
@@ -62,11 +103,26 @@ class MainApp(QtWidgets.QMainWindow, ui.Ui_MainWindow):
         self.sc_front.start()
 
     def set_image_front(self, image):
+        """Displays the captured front image.
+
+        This is a slot that receives the captured image and displays it in the
+        front camera's label, terminating the live stream.
+
+        Parameters
+        ----------
+        image : QImage
+            The captured image to display.
+        """
         self.cam_front.terminate()
         self.lbl_cam_front.setPixmap(QPixmap.fromImage(image))
     
     # Capture Side
     def capture_side(self):
+        """Captures an image from the side camera stream.
+
+        This method is connected to the 'Side Face' button. It triggers
+        the capture, then starts a new thread to display the captured image.
+        """
         self.cam_side.capture()
         self.sc_side = CameraCapture(self)
         self.sc_side.set_image("temp_images\capture_cam_side.png")
@@ -74,10 +130,26 @@ class MainApp(QtWidgets.QMainWindow, ui.Ui_MainWindow):
         self.sc_side.start()
 
     def set_image_side(self, image):
+        """Displays the captured side image.
+
+        This is a slot that receives the captured image and displays it in the
+        side camera's label, terminating the live stream.
+
+        Parameters
+        ----------
+        image : QImage
+            The captured image to display.
+        """
         self.cam_side.terminate()
         self.lbl_cam_side.setPixmap(QPixmap.fromImage(image))
 
     def image_calculate(self):
+        """Calculates facial keypoints and displays the results.
+
+        This method is connected to the 'Calculate' button. It processes
+        the captured front and side images to find facial keypoints,
+        draws them on the images, and displays the results.
+        """
         image_obj_front = CalculateKeypointsFront()
         image_obj_front.set_pic(self.sc_front.image_capture)
         results_front = image_obj_front.calculate_image()
@@ -103,6 +175,7 @@ class MainApp(QtWidgets.QMainWindow, ui.Ui_MainWindow):
         self.lbl_cam_side.setPixmap(QPixmap.fromImage(p_side))
 
 def main():
+    """Initializes and runs the PyQt application."""
     app = QApplication(sys.argv)
     form = MainApp()
     form.show()

@@ -6,15 +6,46 @@ import face_alignment
 from skimage import io
 
 class CalculateKeypointsFront:
+    """Calculates facial keypoints from a frontal face image.
 
+    This class uses a combination of Haar cascades and dlib's facial
+    landmark predictor to identify key facial features.
+
+    Attributes
+    ----------
+    MODEL_PATH : str
+        Path to the dlib shape predictor model.
+    CASCADE_PATH : str
+        Path to the Haar cascade for frontal face detection.
+    FACE_CASCADE : cv2.CascadeClassifier
+        The loaded Haar cascade classifier.
+    """
     MODEL_PATH = 'shape_predictor_68_face_landmarks.dat'
     CASCADE_PATH = "haarcascade_frontalface_default.xml"
     FACE_CASCADE = cv2.CascadeClassifier(CASCADE_PATH)
 
     def set_pic(self, image_file):
+        """Sets the file path for the image to be processed.
+
+        Parameters
+        ----------
+        image_file : str
+            The path to the input image file.
+        """
         self.image_file = image_file
 
     def calculate_image(self):
+        """Calculates and draws facial keypoints on the front-facing image.
+
+        This method loads the image, detects the face and landmarks,
+        draws vertical and horizontal lines based on these landmarks,
+        saves the resulting image, and returns the coordinates of key points.
+
+        Returns
+        -------
+        dict
+            A dictionary containing the coordinates of important facial grid points.
+        """
         image = cv2.imread(self.image_file)     # Load image
         image = resize(image, height=500)  # We result in 500px in height
         mask, faces = self.get_head_mask(image)    # We get the mask of the head (without BG)
@@ -72,10 +103,22 @@ class CalculateKeypointsFront:
         return results_coordinate
 
     def get_head_mask(self,img):
-        """
-        Find face in pic and remove background
-        :param img:
-        :return:
+        """Finds the face in an image and creates a mask to remove the background.
+
+        Uses a Haar cascade to find the face and `cv2.grabCut` to segment
+        the foreground (head) from the background.
+
+        Parameters
+        ----------
+        img : numpy.ndarray
+            The input image.
+
+        Returns
+        -------
+        tuple
+            A tuple containing:
+            - mask2 (numpy.ndarray): The binary mask of the head.
+            - faces (list): A list of detected face rectangles.
         """
         mask = np.zeros(img.shape[:2], np.uint8)
         bgdModel = np.zeros((1, 65), np.float64)
@@ -92,11 +135,27 @@ class CalculateKeypointsFront:
 
 
 class CalculateKeypointsSide():
-    
+    """Calculates facial keypoints from a side-view face image.
+
+    This class uses the `face_alignment` library to detect 2D landmarks
+    from a side-view image of a face.
+    """
     def set_pic(self, image_file):
+        """Sets the file path for the image to be processed.
+
+        Parameters
+        ----------
+        image_file : str
+            The path to the input image file.
+        """
         self.image = image_file
 
     def calculate_image(self):
+        """Calculates and draws facial keypoints on the side-view image.
+
+        Loads the image, uses the `face_alignment` library to get the
+        landmarks, draws them on the image, and saves the result.
+        """
         fa = face_alignment.FaceAlignment(face_alignment.LandmarksType._2D, flip_input=False)
 
         image = io.imread(self.image)

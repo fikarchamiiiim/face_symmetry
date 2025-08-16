@@ -10,10 +10,22 @@ faceCascade = cv2.CascadeClassifier(cascadePath)
 
 
 def get_head_mask(img):
-    """
-    Find face in pic and remove background
-    :param img:
-    :return:
+    """Finds the face in an image and creates a mask to remove the background.
+
+    Uses a Haar cascade to find the face and `cv2.grabCut` to segment
+    the foreground (head) from the background.
+
+    Parameters
+    ----------
+    img : numpy.ndarray
+        The input image.
+
+    Returns
+    -------
+    tuple
+        A tuple containing:
+        - mask2 (numpy.ndarray): The binary mask of the head.
+        - faces (list): A list of detected face rectangles.
     """
     mask = np.zeros(img.shape[:2], np.uint8)
     bgdModel = np.zeros((1, 65), np.float64)
